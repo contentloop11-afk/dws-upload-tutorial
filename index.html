@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DWS Upload Tutorial</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif;
+      background: #f5f5f7;
+      color: #1d1d1f;
+      min-height: 100vh;
+      padding: 60px 24px 80px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 64px;
+    }
+    .header .eyebrow {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #6e6e73;
+      margin-bottom: 10px;
+    }
+    .header h1 {
+      font-size: 48px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+      color: #1d1d1f;
+    }
+    .header p {
+      margin-top: 14px;
+      font-size: 17px;
+      color: #6e6e73;
+      font-weight: 400;
+    }
+
+    /* Steps container */
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    /* Single step */
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 48px;
+      background: #fff;
+      border-radius: 20px;
+      padding: 40px 48px;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.06);
+    }
+    .step.reverse { flex-direction: row-reverse; }
+
+    /* Step text */
+    .step-text { flex: 1; }
+    .step-number {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #0071e3;
+      margin-bottom: 10px;
+    }
+    .step-text h2 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-bottom: 12px;
+      color: #1d1d1f;
+    }
+    .step-text p {
+      font-size: 15px;
+      line-height: 1.65;
+      color: #6e6e73;
+    }
+    .step-text .tip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 16px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #1d1d1f;
+      background: #f5f5f7;
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+
+    /* iPhone mockup */
+    .phone-wrap {
+      flex-shrink: 0;
+      display: flex;
+      justify-content: center;
+    }
+    .phone {
+      width: 180px;
+      height: 360px;
+      background: #1c1c1e;
+      border-radius: 38px;
+      padding: 14px;
+      box-shadow:
+        0 0 0 1.5px #3a3a3c,
+        0 24px 48px rgba(0,0,0,0.18);
+      position: relative;
+    }
+    /* Dynamic island */
+    .phone::before {
+      content: "";
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 72px;
+      height: 22px;
+      background: #1c1c1e;
+      border-radius: 12px;
+      z-index: 10;
+    }
+    .screen {
+      width: 100%;
+      height: 100%;
+      background: #fff;
+      border-radius: 28px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* --- Screen content per step --- */
+
+    /* Step 1: iCloud app icon grid */
+    .screen-1 {
+      background: linear-gradient(160deg, #1a1a2e 0%, #16213e 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 46px;
+      gap: 16px;
+    }
+    .ios-statusbar {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 44px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 0 16px 6px;
+    }
+    .ios-time { font-size: 11px; font-weight: 600; color: #fff; }
+    .ios-icons { display: flex; gap: 5px; align-items: center; }
+    .ios-icons span { display: block; background: #fff; border-radius: 1px; }
+    .ios-icons .signal { width: 3px; height: 8px; }
+    .ios-icons .wifi { width: 8px; height: 6px; border-radius: 1px; }
+    .ios-icons .batt { width: 14px; height: 7px; border-radius: 2px; border: 1.5px solid #fff; position: relative; }
+    .ios-icons .batt::after { content: ""; position: absolute; right: -4px; top: 50%; transform: translateY(-50%); width: 2px; height: 4px; background: #fff; border-radius: 1px; }
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 40px);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .app-icon {
+      width: 40px; height: 40px;
+      border-radius: 9px;
+      background: #2c2c2e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    .app-icon.highlight {
+      background: #0071e3;
+      box-shadow: 0 0 0 3px rgba(0,113,227,0.4);
+      transform: scale(1.08);
+    }
+    .app-label {
+      font-size: 8px;
+      color: rgba(255,255,255,0.7);
+      margin-top: -4px;
+      text-align: center;
+    }
+    .app-icon.highlight + .app-label { color: #fff; font-weight: 600; }
+
+    /* Step 2: Files app */
+    .screen-2 {
+      background: #f2f2f7;
+      display: flex;
+      flex-direction: column;
+    }
+    .nav-bar {
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(10px);
+      padding: 48px 12px 8px;
+      border-bottom: 0.5px solid #c6c6c8;
+    }
+    .nav-title { font-size: 13px; font-weight: 700; color: #1c1c1e; }
+    .nav-sub { font-size: 9px; color: #8e8e93; margin-top: 1px; }
+    .file-list { flex: 1; padding: 8px 0; }
+    .file-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-bottom: 0.5px solid #e5e5ea;
+      background: #fff;
+    }
+    .file-row.highlight { background: #e8f0fe; }
+    .file-icon { font-size: 20px; flex-shrink: 0; }
+    .file-info { flex: 1; min-width: 0; }
+    .file-name { font-size: 9px; font-weight: 600; color: #1c1c1e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .file-detail { font-size: 8px; color: #8e8e93; margin-top: 1px; }
+    .file-chevron { font-size: 9px; color: #c7c7cc; }
+
+    /* Step 3: share sheet */
+    .screen-3 {
+      background: #f2f2f7;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .video-preview {
+      flex: 1;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      position: relative;
+    }
+    .video-preview::after {
+      content: "▶";
+      font-size: 20px;
+      color: rgba(255,255,255,0.8);
+    }
+    .share-sheet {
+      background: #fff;
+      border-radius: 12px 12px 0 0;
+      padding: 12px 0 20px;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.12);
+    }
+    .share-handle {
+      width: 36px; height: 4px;
+      background: #d1d1d6;
+      border-radius: 2px;
+      margin: 0 auto 12px;
+    }
+    .share-row {
+      display: flex;
+      gap: 8px;
+      padding: 0 12px;
+      overflow: hidden;
+    }
+    .share-app {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .share-app-icon {
+      width: 36px; height: 36px;
+      border-radius: 8px;
+      background: #e5e5ea;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+    .share-app-icon.highlight {
+      background: #0071e3;
+    }
+    .share-app-label { font-size: 7.5px; color: #3c3c43; }
+
+    /* Step 4: iCloud Drive folder */
+    .screen-4 {
+      background: #f2f2f7;
+      display: flex;
+      flex-direction: column;
+    }
+    .folder-header {
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(10px);
+      padding: 46px 12px 8px;
+      border-bottom: 0.5px solid #c6c6c8;
+    }
+    .folder-path { font-size: 8px; color: #8e8e93; }
+    .folder-title { font-size: 13px; font-weight: 700; color: #1c1c1e; margin-top: 1px; }
+    .folder-contents { flex: 1; padding: 8px 0; }
+    .folder-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-bottom: 0.5px solid #e5e5ea;
+      background: #fff;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 3px;
+      background: #e5e5ea;
+      border-radius: 2px;
+      margin-top: 4px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: #0071e3;
+      border-radius: 2px;
+      animation: upload 2.5s ease-in-out infinite;
+    }
+    @keyframes upload {
+      0% { width: 5%; }
+      80% { width: 95%; }
+      100% { width: 100%; }
+    }
+    .upload-label { font-size: 7.5px; color: #0071e3; margin-top: 2px; }
+
+    /* Arrow annotation */
+    .annotation {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .arrow-circle {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: rgba(255,107,53,0.15);
+      border: 2px solid #ff6b35;
+      flex-shrink: 0;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      margin-top: 56px;
+      font-size: 13px;
+      color: #6e6e73;
+    }
+    .footer strong { color: #1d1d1f; }
+
+    /* Responsive */
+    @media (max-width: 680px) {
+      .step { flex-direction: column !important; padding: 32px 24px; }
+      .header h1 { font-size: 34px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <p class="eyebrow">DWS × Lars</p>
+    <h1>Videos hochladen</h1>
+    <p>So schickst du Videomaterial schnell und einfach über iCloud Drive.</p>
+  </div>
+
+  <div class="steps">
+
+    <!-- Step 1 -->
+    <div class="step">
+      <div class="step-text">
+        <div class="step-number">Schritt 1</div>
+        <h2>Dateien-App öffnen</h2>
+        <p>Öffne auf deinem iPhone die <strong>Dateien</strong>-App (weißes Icon mit blauem Ordner). Sie ist vorinstalliert und auf jedem iPhone vorhanden.</p>
+        <span class="tip">💡 Kurz nach „Dateien" im Suchfeld suchen</span>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="screen screen-1">
+            <div class="ios-statusbar">
+              <span class="ios-time">9:41</span>
+              <div class="ios-icons">
+                <span class="signal"></span>
+                <span class="wifi"></span>
+                <span class="batt"></span>
+              </div>
+            </div>
+            <div class="app-grid">
+              <div>
+                <div class="app-icon">📸</div>
+                <div class="app-label">Fotos</div>
+              </div>
+              <div>
+                <div class="app-icon">🎬</div>
+                <div class="app-label">Kamera</div>
+              </div>
+              <div>
+                <div class="app-icon highlight">📁</div>
+                <div class="app-label">Dateien</div>
+              </div>
+              <div>
+                <div class="app-icon">⚙️</div>
+                <div class="app-label">Einst.</div>
+              </div>
+              <div>
+                <div class="app-icon">✉️</div>
+                <div class="app-label">Mail</div>
+              </div>
+              <div>
+                <div class="app-icon">🗺️</div>
+                <div class="app-label">Karten</div>
+              </div>
+              <div>
+                <div class="app-icon">🎵</div>
+                <div class="app-label">Musik</div>
+              </div>
+              <div>
+                <div class="app-icon">📱</div>
+                <div class="app-label">FaceTime</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="step reverse">
+      <div class="step-text">
+        <div class="step-number">Schritt 2</div>
+        <h2>Zu iCloud Drive navigieren</h2>
+        <p>Tippe unten auf <strong>„Durchsuchen"</strong>, dann auf <strong>„iCloud Drive"</strong>. Dort findest du den Ordner <strong>DWS_Upload</strong> — tippe ihn an.</p>
+        <span class="tip">☁️ iCloud Drive ist oben in der Liste</span>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="screen screen-2">
+            <div class="nav-bar">
+              <div class="nav-title">Durchsuchen</div>
+              <div class="nav-sub">Speicherorte</div>
+            </div>
+            <div class="file-list">
+              <div class="file-row highlight">
+                <div class="file-icon">☁️</div>
+                <div class="file-info">
+                  <div class="file-name">iCloud Drive</div>
+                  <div class="file-detail">DWS_Upload →</div>
+                </div>
+                <div class="file-chevron">›</div>
+              </div>
+              <div class="file-row">
+                <div class="file-icon">📱</div>
+                <div class="file-info">
+                  <div class="file-name">Auf meinem iPhone</div>
+                  <div class="file-detail">Lokaler Speicher</div>
+                </div>
+                <div class="file-chevron">›</div>
+              </div>
+              <div class="file-row">
+                <div class="file-icon">💾</div>
+                <div class="file-info">
+                  <div class="file-name">Zuletzt gelöscht</div>
+                  <div class="file-detail">30 Tage aufbewahrt</div>
+                </div>
+                <div class="file-chevron">›</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="step">
+      <div class="step-text">
+        <div class="step-number">Schritt 3</div>
+        <h2>Video aus Kamerarolle hinzufügen</h2>
+        <p>Tippe oben rechts auf das <strong>„···"</strong> Menü oder auf das Pluszeichen. Wähle <strong>„Aus Fotos hinzufügen"</strong> und selektiere dein Video.</p>
+        <span class="tip">📎 Mehrere Videos auf einmal auswählen möglich</span>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="screen screen-3">
+            <div class="video-preview"></div>
+            <div class="share-sheet">
+              <div class="share-handle"></div>
+              <div class="share-row">
+                <div class="share-app">
+                  <div class="share-app-icon">📋</div>
+                  <div class="share-app-label">Kopieren</div>
+                </div>
+                <div class="share-app">
+                  <div class="share-app-icon highlight">☁️</div>
+                  <div class="share-app-label">iCloud</div>
+                </div>
+                <div class="share-app">
+                  <div class="share-app-icon">✉️</div>
+                  <div class="share-app-label">Mail</div>
+                </div>
+                <div class="share-app">
+                  <div class="share-app-icon">💬</div>
+                  <div class="share-app-label">Nachr.</div>
+                </div>
+                <div class="share-app">
+                  <div class="share-app-icon">➕</div>
+                  <div class="share-app-label">Mehr</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="step reverse">
+      <div class="step-text">
+        <div class="step-number">Schritt 4</div>
+        <h2>Upload läuft automatisch</h2>
+        <p>Das Video landet direkt im <strong>DWS_Upload</strong> Ordner. WLAN empfohlen für große Dateien. Der Upload läuft im Hintergrund weiter, auch wenn du die App schließt.</p>
+        <span class="tip">✅ Fertig — Lars sieht die Datei sofort</span>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="screen screen-4">
+            <div class="folder-header">
+              <div class="folder-path">iCloud Drive /</div>
+              <div class="folder-title">DWS_Upload</div>
+            </div>
+            <div class="folder-contents">
+              <div class="folder-row">
+                <div class="file-icon">🎬</div>
+                <div class="file-info">
+                  <div class="file-name">DWS_Video_April.MOV</div>
+                  <div class="progress-bar"><div class="progress-fill"></div></div>
+                  <div class="upload-label">Wird hochgeladen…</div>
+                </div>
+              </div>
+              <div class="folder-row" style="opacity:0.45;">
+                <div class="file-icon">🎬</div>
+                <div class="file-info">
+                  <div class="file-name">DWS_Broll_01.MOV</div>
+                  <div class="file-detail">Warte auf Upload…</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    Fragen? Meld dich bei <strong>Lars</strong> — er sieht deine Dateien direkt nach dem Upload.
+  </div>
+
+</body>
+</html>
